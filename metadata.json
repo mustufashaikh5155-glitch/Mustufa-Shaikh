@@ -1,0 +1,6 @@
+{
+  "name": "Pizza House",
+  "description": "Freshly Baked. Always Delicious. Artisan wood-fired pizza restaurant with online ordering, branch locations, and storefront management.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
