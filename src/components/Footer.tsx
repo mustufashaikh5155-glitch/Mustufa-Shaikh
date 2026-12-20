@@ -1,50 +1,94 @@
-import { Mail, MapPin, Phone } from 'lucide-react';
+import { Clock, Mail, MapPin, Phone } from 'lucide-react';
+import { formatBranchHoursSummary } from '../lib/locationCoverage';
 import type { Branch, PageRoute, StorefrontSettings } from '../types/restaurant';
 
 interface FooterProps {
   settings: StorefrontSettings;
   branches: Branch[];
+  selectedBranchId?: string;
   onNavigate: (route: PageRoute) => void;
 }
 
-export function Footer({ settings, branches, onNavigate }: FooterProps) {
-  const primaryBranch = branches.find((b) => b.isPrimary) ?? branches[0];
+export function Footer({
+  settings,
+  branches,
+  selectedBranchId,
+  onNavigate,
+}: FooterProps) {
+  const activeBranches = branches.filter((b) => b.isActive !== false);
+  const defaultBranch =
+    activeBranches.find((b) => b.isPrimary) ?? activeBranches[0];
+  const selectedBranch = selectedBranchId
+    ? activeBranches.find((b) => b.id === selectedBranchId)
+    : undefined;
+  const displayBranch = selectedBranch ?? defaultBranch;
+
+  const branchAddress = displayBranch?.address?.trim() ?? '';
+  const branchHours =
+    displayBranch?.hours?.trim() ||
+    (displayBranch?.openingTime?.trim() && displayBranch?.closingTime?.trim()
+      ? formatBranchHoursSummary(
+          displayBranch.openingTime,
+          displayBranch.closingTime,
+          displayBranch.operatingDays ?? [],
+        )
+      : '');
+  const branchEmail = displayBranch?.email?.trim() ?? '';
+  const branchPhone = displayBranch?.phone?.trim() ?? '';
 
   return (
     <footer className="bg-zinc-950 text-zinc-300 border-t border-zinc-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
           <div className="md:col-span-5 space-y-4">
-            <h2 className="font-display text-2xl font-semibold text-white">
-              {settings.brandName}
-            </h2>
+            <div className="flex items-center gap-3">
+              {settings.logoUrl ? (
+                <img
+                  src={settings.logoUrl}
+                  alt={`${settings.brandName} logo`}
+                  className="w-9 h-9 rounded-md object-cover border border-white/15"
+                />
+              ) : null}
+              <h2 className="font-display text-2xl font-semibold text-white">
+                {settings.brandName}
+              </h2>
+            </div>
             <p className="text-sm text-zinc-400 leading-relaxed max-w-md">
               {settings.tagline} Hand-stretched 72-hour fermented sourdough, DOP
-              San Marzano tomatoes, and oak-fired baking across our urban
-              kitchens.
+              San Marzano tomatoes, and oak-fired baking across our kitchens.
             </p>
             <div className="pt-2 space-y-2 text-sm text-zinc-400">
-              <p className="flex items-start gap-2.5">
-                <MapPin className="w-4 h-4 text-red-500 mt-0.5 shrink-0" aria-hidden="true" />
-                <span>{settings.hqAddress}</span>
-              </p>
-              <p className="flex items-center gap-2.5">
-                <Mail className="w-4 h-4 text-red-500 shrink-0" aria-hidden="true" />
-                <a
-                  href={`mailto:${settings.supportEmail}`}
-                  className="hover:text-white transition-colors"
-                >
-                  {settings.supportEmail}
-                </a>
-              </p>
-              {primaryBranch && (
+              {branchAddress && (
+                <p className="flex items-start gap-2.5">
+                  <MapPin className="w-4 h-4 text-red-500 mt-0.5 shrink-0" aria-hidden="true" />
+                  <span>{branchAddress}</span>
+                </p>
+              )}
+              {branchHours && (
+                <p className="flex items-center gap-2.5">
+                  <Clock className="w-4 h-4 text-red-500 shrink-0" aria-hidden="true" />
+                  <span>{branchHours}</span>
+                </p>
+              )}
+              {branchEmail && (
+                <p className="flex items-center gap-2.5">
+                  <Mail className="w-4 h-4 text-red-500 shrink-0" aria-hidden="true" />
+                  <a
+                    href={`mailto:${branchEmail}`}
+                    className="hover:text-white transition-colors"
+                  >
+                    {branchEmail}
+                  </a>
+                </p>
+              )}
+              {branchPhone && (
                 <p className="flex items-center gap-2.5">
                   <Phone className="w-4 h-4 text-red-500 shrink-0" aria-hidden="true" />
                   <a
-                    href={`tel:${primaryBranch.phone.replace(/[^+\d]/g, '')}`}
+                    href={`tel:${branchPhone.replace(/[^+\d]/g, '')}`}
                     className="hover:text-white transition-colors tabular-nums"
                   >
-                    {primaryBranch.phone}
+                    {branchPhone}
                   </a>
                 </p>
               )}
@@ -71,7 +115,7 @@ export function Footer({ settings, branches, onNavigate }: FooterProps) {
                   onClick={() => onNavigate('menu')}
                   className="hover:text-white transition-colors"
                 >
-                  Pizza Menu
+                  Full Menu &amp; Deals
                 </button>
               </li>
               <li>
@@ -80,7 +124,7 @@ export function Footer({ settings, branches, onNavigate }: FooterProps) {
                   onClick={() => onNavigate('about')}
                   className="hover:text-white transition-colors"
                 >
-                  Our Story & Craft
+                  Our Story &amp; Craft
                 </button>
               </li>
               <li>
@@ -106,7 +150,7 @@ export function Footer({ settings, branches, onNavigate }: FooterProps) {
 
           <div className="md:col-span-4 space-y-3">
             <h3 className="text-xs uppercase tracking-[0.16em] text-zinc-400 font-semibold font-sans">
-              Connect & Management
+              Connect &amp; Management
             </h3>
             <ul className="space-y-2.5 text-sm">
               <li>
@@ -173,7 +217,7 @@ export function Footer({ settings, branches, onNavigate }: FooterProps) {
             &copy; {new Date().getFullYear()} {settings.brandName}. All rights
             reserved.
           </p>
-          <p>Wood-Fired Artisanal Kitchen · Dine-In & Express Delivery</p>
+          <p>Wood-Fired Artisanal Kitchen · Dine-In &amp; Express Delivery</p>
         </div>
       </div>
     </footer>

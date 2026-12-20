@@ -2,26 +2,52 @@
   "entities": {
     "Category": {
       "title": "Category",
-      "description": "Menu category for organizing pizzas",
+      "description": "Menu category with promotional banner for organizing dishes and deals",
       "type": "object",
       "properties": {
         "name": { "type": "string", "minLength": 2, "maxLength": 40, "description": "Category display name" },
         "slug": { "type": "string", "minLength": 2, "maxLength": 40, "pattern": "^[a-z0-9\\-]+$", "description": "URL-safe category slug" },
         "description": { "type": "string", "minLength": 0, "maxLength": 200, "description": "Short category description" },
+        "bannerImageUrl": { "type": "string", "minLength": 1, "maxLength": 500, "description": "Category promotional banner image URL" },
+        "bannerHeadline": { "type": "string", "minLength": 2, "maxLength": 100, "description": "Category promotional banner headline" },
+        "bannerSubtext": { "type": "string", "minLength": 0, "maxLength": 240, "description": "Category promotional banner subtitle" },
+        "bannerVisible": { "type": "boolean", "description": "Whether the category promotional banner is shown on the public website" },
+        "bannerDestinationType": { "type": "string", "enum": ["category", "product", "deal", "none"], "description": "Optional click destination type for the category banner" },
+        "bannerDestinationId": { "type": "string", "minLength": 0, "maxLength": 64, "description": "Optional destination ID matching bannerDestinationType" },
         "sortOrder": { "type": "number", "description": "Display sort order" },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["name", "slug", "description", "sortOrder", "createdAt", "updatedAt"]
+      "required": ["name", "slug", "description", "bannerImageUrl", "bannerHeadline", "bannerSubtext", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "Banner": {
+      "title": "Banner",
+      "description": "Standalone promotional banner linked to a category, product, deal, or no link",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 100, "description": "Banner headline" },
+        "description": { "type": "string", "minLength": 0, "maxLength": 240, "description": "Optional banner description" },
+        "imageUrl": { "type": "string", "minLength": 1, "maxLength": 500, "description": "Uploaded banner image URL" },
+        "categoryId": { "type": "string", "minLength": 0, "maxLength": 64, "description": "Category where this banner appears" },
+        "destinationType": { "type": "string", "enum": ["category", "product", "deal", "none"], "description": "Click destination type" },
+        "destinationId": { "type": "string", "minLength": 0, "maxLength": 64, "description": "Target category, product, or deal ID" },
+        "enabled": { "type": "boolean", "description": "Whether the banner is visible on the storefront" },
+        "sortOrder": { "type": "number", "description": "Display sort order" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "imageUrl", "categoryId", "destinationType", "destinationId", "enabled", "sortOrder", "createdAt", "updatedAt"]
     },
     "Pizza": {
       "title": "Pizza",
-      "description": "Pizza menu product with pricing, category, and merchandising flags",
+      "description": "Menu product or customizable combo deal with pricing, included items, and option modifiers",
       "type": "object",
       "properties": {
         "name": { "type": "string", "minLength": 2, "maxLength": 80 },
-        "description": { "type": "string", "minLength": 5, "maxLength": 320 },
-        "price": { "type": "number", "description": "Unit price in USD" },
+        "description": { "type": "string", "minLength": 5, "maxLength": 400 },
+        "price": { "type": "number", "description": "Base unit price in Rs." },
+        "discountPrice": { "type": "number", "description": "Optional promotional discounted unit price in Rs." },
+        "itemType": { "type": "string", "enum": ["pizza", "deal", "item"] },
         "categoryId": { "type": "string", "minLength": 2, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "categoryName": { "type": "string", "minLength": 2, "maxLength": 40 },
         "imageUrl": { "type": "string", "minLength": 1, "maxLength": 500 },
@@ -29,42 +55,90 @@
         "isFeatured": { "type": "boolean" },
         "isBestSeller": { "type": "boolean" },
         "isAvailable": { "type": "boolean" },
+        "customizable": { "type": "boolean" },
+        "includedItems": { "type": "array", "description": "Items included inside deals or combo meals" },
+        "pizzaSlots": { "type": "number", "description": "Number of selectable pizza slots in deal" },
+        "availableFlavors": { "type": "array", "description": "Selectable pizza flavors for deal slots" },
+        "sizeOptions": { "type": "array", "description": "Selectable size options with extraPrice" },
+        "crustOptions": { "type": "array", "description": "Selectable crust options with extraPrice" },
+        "toppingOptions": { "type": "array", "description": "Selectable extra toppings with extraPrice" },
+        "addonOptions": { "type": "array", "description": "Selectable extra add-ons/sides with extraPrice" },
+        "drinkOptions": { "type": "array", "description": "Selectable drink choices" },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["name", "description", "price", "categoryId", "categoryName", "imageUrl", "prepTimeMinutes", "isFeatured", "isBestSeller", "isAvailable", "createdAt", "updatedAt"]
+      "required": [
+        "name",
+        "description",
+        "price",
+        "itemType",
+        "categoryId",
+        "categoryName",
+        "imageUrl",
+        "prepTimeMinutes",
+        "isFeatured",
+        "isBestSeller",
+        "isAvailable",
+        "customizable",
+        "includedItems",
+        "pizzaSlots",
+        "availableFlavors",
+        "sizeOptions",
+        "crustOptions",
+        "toppingOptions",
+        "addonOptions",
+        "drinkOptions",
+        "createdAt",
+        "updatedAt"
+      ]
     },
     "Offer": {
       "title": "Offer",
-      "description": "Promotional restaurant offer displayed on storefront",
+      "description": "Promotional restaurant offer and promo code",
       "type": "object",
       "properties": {
         "title": { "type": "string", "minLength": 2, "maxLength": 80 },
         "subtitle": { "type": "string", "minLength": 4, "maxLength": 180 },
         "promoCode": { "type": "string", "minLength": 2, "maxLength": 24, "pattern": "^[A-Z0-9_\\-]+$" },
         "discountText": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "discountPercent": { "type": "number", "description": "Percentage discount applied by promo code (0-80)" },
         "isActive": { "type": "boolean" },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["title", "subtitle", "promoCode", "discountText", "isActive", "createdAt", "updatedAt"]
+      "required": ["title", "subtitle", "promoCode", "discountText", "discountPercent", "isActive", "createdAt", "updatedAt"]
     },
     "Branch": {
       "title": "Branch",
-      "description": "Physical restaurant branch location and contact details",
+      "description": "Physical restaurant branch location, schedule, branding image, active status, priority, and per-area delivery zones",
       "type": "object",
       "properties": {
         "name": { "type": "string", "minLength": 2, "maxLength": 80 },
         "city": { "type": "string", "minLength": 2, "maxLength": 60 },
         "address": { "type": "string", "minLength": 5, "maxLength": 200 },
         "phone": { "type": "string", "minLength": 5, "maxLength": 30 },
+        "email": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "openingTime": { "type": "string", "minLength": 0, "maxLength": 16 },
+        "closingTime": { "type": "string", "minLength": 0, "maxLength": 16 },
+        "operatingDays": { "type": "array", "description": "Active operating days of the week (up to 7)" },
         "hours": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "imageUrl": { "type": "string", "minLength": 0, "maxLength": 500 },
         "mapsUrl": { "type": "string", "minLength": 10, "maxLength": 400 },
         "isPrimary": { "type": "boolean" },
+        "isActive": { "type": "boolean" },
+        "priority": { "type": "number", "description": "Admin-defined branch routing priority (1 = highest)" },
+        "deliveryEnabled": { "type": "boolean" },
+        "deliveryAreas": { "type": "array", "description": "Active neighborhood delivery area names (up to 40)" },
+        "areaDeliveryFees": { "type": "object", "description": "Per-area delivery charges map in Rs." },
+        "deliveryZones": { "type": "array", "description": "Branch delivery zones with name, deliveryFee, and enabled flag (up to 40)" },
+        "estimatedDeliveryMins": { "type": "number" },
+        "lat": { "type": "number", "description": "Optional branch latitude for nearest-branch selection" },
+        "lng": { "type": "number", "description": "Optional branch longitude for nearest-branch selection" },
+        "disabledProductIds": { "type": "array", "description": "Product IDs disabled specifically for this branch" },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["name", "city", "address", "phone", "hours", "mapsUrl", "isPrimary", "createdAt", "updatedAt"]
+      "required": ["name", "city", "address", "phone", "hours", "mapsUrl", "isPrimary", "isActive", "priority", "deliveryEnabled", "deliveryAreas", "areaDeliveryFees", "deliveryZones", "estimatedDeliveryMins", "createdAt", "updatedAt"]
     },
     "Review": {
       "title": "Review",
@@ -82,26 +156,62 @@
     },
     "Order": {
       "title": "Order",
-      "description": "Customer online food order",
+      "description": "Customer online food order with server-verified pricing and mobile OTP proof",
       "type": "object",
       "properties": {
         "orderNumber": { "type": "string", "minLength": 4, "maxLength": 24, "pattern": "^[A-Z0-9\\-]+$" },
         "userId": { "type": "string", "minLength": 2, "maxLength": 128 },
+        "customerAccountId": { "type": "string", "minLength": 2, "maxLength": 128 },
+        "customerEmail": { "type": "string", "minLength": 0, "maxLength": 120 },
         "customerName": { "type": "string", "minLength": 2, "maxLength": 80 },
         "customerPhone": { "type": "string", "minLength": 5, "maxLength": 30 },
+        "phoneVerified": { "type": "boolean" },
+        "phoneVerificationChannel": { "type": "string", "enum": ["sms", "whatsapp"] },
+        "phoneVerificationProof": { "type": "string", "minLength": 16, "maxLength": 128 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "area": { "type": "string", "minLength": 2, "maxLength": 60 },
         "deliveryAddress": { "type": "string", "minLength": 5, "maxLength": 240 },
         "branchName": { "type": "string", "minLength": 2, "maxLength": 80 },
         "notes": { "type": "string", "minLength": 0, "maxLength": 300 },
-        "items": { "type": "array", "description": "Bounded list of ordered pizzas (1 to 25 items)" },
+        "items": { "type": "array", "description": "Bounded list of customized order line items (1 to 25 items)" },
         "subtotal": { "type": "number" },
         "deliveryFee": { "type": "number" },
+        "discountAmount": { "type": "number" },
+        "promoCode": { "type": "string", "minLength": 0, "maxLength": 24 },
         "totalAmount": { "type": "number" },
+        "serverVerified": { "type": "boolean" },
         "status": { "type": "string", "enum": ["pending", "preparing", "out_for_delivery", "delivered", "cancelled"] },
         "channel": { "type": "string", "enum": ["web", "whatsapp"] },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["orderNumber", "userId", "customerName", "customerPhone", "deliveryAddress", "branchName", "notes", "items", "subtotal", "deliveryFee", "totalAmount", "status", "channel", "createdAt", "updatedAt"]
+      "required": [
+        "orderNumber",
+        "userId",
+        "customerAccountId",
+        "customerEmail",
+        "customerName",
+        "customerPhone",
+        "phoneVerified",
+        "phoneVerificationChannel",
+        "phoneVerificationProof",
+        "city",
+        "area",
+        "deliveryAddress",
+        "branchName",
+        "notes",
+        "items",
+        "subtotal",
+        "deliveryFee",
+        "discountAmount",
+        "promoCode",
+        "totalAmount",
+        "serverVerified",
+        "status",
+        "channel",
+        "createdAt",
+        "updatedAt"
+      ]
     },
     "ContactMessage": {
       "title": "ContactMessage",
@@ -120,21 +230,42 @@
     },
     "StorefrontSettings": {
       "title": "StorefrontSettings",
-      "description": "Customizable restaurant brand and ordering configuration",
+      "description": "Customizable restaurant brand, colors, hero slides, and ordering configuration",
       "type": "object",
       "properties": {
         "brandName": { "type": "string", "minLength": 2, "maxLength": 60 },
         "tagline": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "logoUrl": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "primaryColor": { "type": "string", "minLength": 4, "maxLength": 16 },
+        "accentColor": { "type": "string", "minLength": 4, "maxLength": 16 },
+        "openingHours": { "type": "string", "minLength": 2, "maxLength": 80 },
         "whatsappNumber": { "type": "string", "minLength": 6, "maxLength": 24 },
         "supportEmail": { "type": "string", "minLength": 5, "maxLength": 120 },
         "hqAddress": { "type": "string", "minLength": 5, "maxLength": 200 },
         "deliveryFee": { "type": "number" },
         "freeDeliveryThreshold": { "type": "number" },
-        "currencySymbol": { "type": "string", "minLength": 1, "maxLength": 6 },
+        "currencySymbol": { "type": "string", "minLength": 1, "maxLength": 8 },
+        "heroSlides": { "type": "array", "description": "Homepage hero slider slides (up to 8)" },
         "seeded": { "type": "boolean" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["brandName", "tagline", "whatsappNumber", "supportEmail", "hqAddress", "deliveryFee", "freeDeliveryThreshold", "currencySymbol", "seeded", "updatedAt"]
+      "required": [
+        "brandName",
+        "tagline",
+        "logoUrl",
+        "primaryColor",
+        "accentColor",
+        "openingHours",
+        "whatsappNumber",
+        "supportEmail",
+        "hqAddress",
+        "deliveryFee",
+        "freeDeliveryThreshold",
+        "currencySymbol",
+        "heroSlides",
+        "seeded",
+        "updatedAt"
+      ]
     },
     "AdminUser": {
       "title": "AdminUser",
@@ -151,11 +282,15 @@
   "firestore": {
     "/categories/{categoryId}": {
       "schema": { "$ref": "#/entities/Category" },
-      "description": "Pizza menu categories"
+      "description": "Menu categories and category banners"
+    },
+    "/banners/{bannerId}": {
+      "schema": { "$ref": "#/entities/Banner" },
+      "description": "Promotional banners linked to categories, products, or deals"
     },
     "/pizzas/{pizzaId}": {
       "schema": { "$ref": "#/entities/Pizza" },
-      "description": "Pizza menu catalog items"
+      "description": "Menu catalog items and customizable deals"
     },
     "/offers/{offerId}": {
       "schema": { "$ref": "#/entities/Offer" },
@@ -163,7 +298,7 @@
     },
     "/branches/{branchId}": {
       "schema": { "$ref": "#/entities/Branch" },
-      "description": "Restaurant branch locations"
+      "description": "Restaurant branch locations and area delivery fees"
     },
     "/reviews/{reviewId}": {
       "schema": { "$ref": "#/entities/Review" },
@@ -179,7 +314,7 @@
     },
     "/settings/{settingId}": {
       "schema": { "$ref": "#/entities/StorefrontSettings" },
-      "description": "Customizable restaurant brand settings"
+      "description": "Customizable restaurant brand settings and hero slides"
     },
     "/admins/{uid}": {
       "schema": { "$ref": "#/entities/AdminUser" },
